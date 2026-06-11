@@ -1,0 +1,458 @@
+% !TEX root = ../main.tex
+\section{Knowledge Processing Hierarchy of LLM Agents: From Bottlenecks to Socialization}
+\label{sec:evolution}
+
+We present the core of our survey framework: three knowledge bottlenecks
+drive the need for increasingly
+sophisticated processing, a three-level hierarchy
+details how agents address these bottlenecks, and the
+distinctive capabilities of knowledge socialization are characterized.
+
+This hierarchy should be interpreted as a \textit{conceptual
+organization of processing capabilities} rather than a temporal evolutionary
+path. Systems may combine mechanisms from multiple levels and
+often deploy higher-level strategies from their inception, depending on task
+requirements and design choices. The hierarchy captures logical dependencies:
+each level subsumes and extends the capabilities of lower levels, with
+socialization presupposing externalization, which in turn builds on
+internalization.
+
+\subsection{What Drives the Need for Higher-Level Processing? --- Three Knowledge Bottlenecks}
+\label{sec:bottlenecks}
+
+The need for increasingly sophisticated knowledge processing in
+LLM agents arises not merely from the pursuit of better task performance, but
+from three bottlenecks rooted in the nature of knowledge itself.
+Table~\ref{tab:bottlenecks} summarizes these bottlenecks and the processing
+levels they motivate.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\columnwidth}{p{2.2cm}Xp{2.8cm}}
+\toprule
+\textbf{Bottleneck} & \textbf{Essence} & \textbf{Motivated Level} \\
+\midrule
+\textbf{Knowledge} & Lack of metacognition about & Internalization \\
+\textbf{Opacity} & own knowledge boundaries & (Self-reflection) \\
+\midrule
+\textbf{Knowledge} & Information scattered across & Externalization \\
+\textbf{Fragmentation} & heterogeneous sources & (Retrieval \& Tools) \\
+\midrule
+\textbf{Knowledge} & Individual learning ceilings, no & Socialization \\
+\textbf{Inertia} & collective knowledge accumulation & (Collaboration) \\
+\bottomrule
+\end{tabularx}
+\caption{Three fundamental knowledge bottlenecks and the processing levels
+they motivate. We emphasize that these mappings represent \textit{dominant
+relationships} rather than exclusive ones; cross-level mitigation effects also
+exist.}
+\label{tab:bottlenecks}
+\end{table}
+
+\subsubsection{Bottleneck 1: Knowledge Opacity}
+
+\textbf{Definition.} Knowledge opacity refers to the agent's lack of
+metacognition regarding its own knowledge state --- it does not know what it
+knows, what it does not know, or which knowledge is incorrect or outdated.
+This bottleneck is inherent to the parametric nature of LLM knowledge, which is
+distributed across millions of weights without explicit confidence calibration.
+
+\textbf{Task manifestations.} Hallucinations~\cite{ji2023survey}; inability to
+actively ask clarifying questions; repeated outputs with low-confidence
+knowledge; lack of self-verification~\cite{valmeekam2023selfcheck}; and
+overconfident incorrect answers~\cite{xiao2024survey}.
+
+\textbf{Evolutionary pressure.} Knowledge opacity drives the
+\textbf{Internalization} stage, where agents develop self-reflection,
+experience summarization, knowledge auditing, and confidence-aware reasoning
+mechanisms~\cite{shinn2023reflexion,madaan2023selfrefine}. These enable
+agents to introspect their parametric knowledge and identify gaps.
+
+\textit{Relation to other stages.} While internalization is the primary
+response, externalization can partially mitigate opacity through cross-validation
+across retrieved sources, and socialization can expose knowledge boundaries via
+multi-agent debate~\cite{du2023improving,liang2023debate}.
+
+\subsubsection{Bottleneck 2: Knowledge Fragmentation}
+
+\textbf{Definition.} Knowledge fragmentation arises when task-required
+information is distributed across heterogeneous, unaligned sources without
+unified indexing, cross-source confidence calibration, or coordinated access.
+This is a structural property of real-world knowledge ecosystems, not a
+limitation of individual agents.
+
+\textbf{Task manifestations.} In multi-hop QA, a single agent cannot
+simultaneously integrate textual, structured, and experiential knowledge from
+disparate sources, leading to partial or biased answers; in cross-domain
+reasoning, the agent fails to establish connections across specialized
+knowledge silos.
+
+\textbf{Evolutionary pressure.} Fragmentation drives the \textbf{Externalization}
+stage, where agents develop active retrieval~\cite{lewis2020retrieval},
+tool-augmented reasoning~\cite{schick2023toolformer,patil2023gorilla},
+multi-hop retrieval~\cite{trivedi2023interleaving,khattab2023demonstrate}, and
+structured anchoring mechanisms~\cite{pan2022knowledge,feng2023structgpt}.
+
+\textit{Relation to other stages.} Distributed shared memory in the
+Socialization stage represents an ultimate solution to fragmentation, as
+collective knowledge pools integrate diverse expertise. Similarly,
+cross-agent knowledge abstraction (Section~\ref{sec:new_qualities}) can unify
+fragmented representations.
+
+\subsubsection{Bottleneck 3: Knowledge Inertia}
+
+\textbf{Definition.} Knowledge inertia captures the phenomenon where an
+individual agent's knowledge update speed lags behind real-world knowledge
+evolution, and individual learning has intrinsic ceilings that
+cannot be overcome through single-agent continual evolution alone. While
+continual learning~\cite{wang2024continual}, knowledge editing~\cite{mitchell2022editing},
+and fine-tuning can partially refresh an agent's knowledge, they face
+limits: (1) catastrophic forgetting, (2) high computational cost,
+and (3) inability to learn from peer experiences.
+
+\textbf{Task manifestations.} Repeated errors on similar problems; inability
+to transfer skills across related tasks; no mechanism to learn from
+collaborators' successes; absence of collective knowledge assets that persist
+beyond individual agent lifecycles.
+
+\textbf{Evolutionary pressure.} Knowledge inertia drives the \textbf{Socialization}
+stage, where multi-agent collaboration~\cite{li2024multi,wu2024debate},
+shared memory pools~\cite{zhang2024memory}, collaborative
+distillation~\cite{modarressi2024collaborative}, and collective experience
+inheritance mechanisms~\cite{wen2025evoagent} enable knowledge processing
+beyond individual capacity.
+
+\textit{Relation to other stages.} Externalization tools themselves represent
+deposits of collective knowledge (e.g., a Python interpreter embeds community
+knowledge of programming semantics), partially overcoming inertia. However,
+the full resolution requires socialization.
+
+\paragraph{Remark on cross-level relationships.}
+The bottleneck-level mapping in Table~\ref{tab:bottlenecks}
+reflects \textit{dominant} causal relationships rather than exclusive ones.
+Each bottleneck can be partially addressed by mechanisms from multiple levels.
+Fragmentation finds its ultimate resolution in socialization's
+distributed shared memory, while opacity can be exposed through multi-agent
+debate. We adopt this dominant-relationship framing to maintain a clear
+narrative while acknowledging the cross-level interactions that
+characterize real-world systems.
+
+\subsection{How Are Knowledge Processing Capabilities Organized? --- Three-Level Hierarchy}
+\label{sec:evolution_path}
+
+A three-level hierarchy for LLM agent knowledge processing
+is characterized by progressive expansion along three dimensions: (1) \textit{scope}
+of knowledge access (individual $\to$ external $\to$ collective);
+(2) \textit{capability} level (passive extraction $\to$ active retrieval $\to$
+proactive collaboration); and (3) \textit{objective} complexity (single gap
+$\to$ complex demand $\to$ value maximization). The levels are ordered by
+logical dependency: each level subsumes and extends the capabilities of lower
+levels, but systems may combine or deploy levels in parallel depending on task
+requirements.
+
+\begin{figure}[t]
+\centering
+\framebox[\columnwidth]{\parbox{0.9\columnwidth}{\centering
+\textbf{Visualization: Three-Level Knowledge Processing Hierarchy}\\[2mm]
+{\small
+$\underbrace{\text{\textbf{Level I: Internalization}}}_{\text{Parametric knowledge, self-reflection}}$
+$\longrightarrow$
+$\underbrace{\text{\textbf{Level II: Externalization}}}_{\text{RAG, tools, multi-source retrieval}}$
+$\longrightarrow$
+$\underbrace{\text{\textbf{Level III: Socialization}}}_{\text{Multi-agent, shared memory, collective intelligence}}$
+}}}
+\caption{Overview of the three-level knowledge processing hierarchy. Each
+level subsumes lower-level capabilities while adding qualitatively new
+knowledge processing mechanisms. The ordering reflects logical dependency, not
+temporal progression: systems may combine levels or deploy higher levels from
+inception.}
+\label{fig:evolution_overview}
+\end{figure}
+
+\subsubsection{Level I: Knowledge Internalization}
+
+\textbf{Core objective.} Leveraging the LLM's own parametric knowledge to solve
+``foundational'' KITs without external augmentation. Mechanisms: acquisition
+(from parameters) $\to$ reasoning (simple deduction) $\to$ application (direct
+output). No external knowledge or multi-agent collaboration.
+
+\textbf{Key mechanisms and representative works.}
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textit{Self-reflection and self-refinement.} Reflexion~\cite{shinn2023reflexion}
+    enables agents to reflect on trajectory feedback and store episodic
+    memories. Self-Refine~\cite{madaan2023selfrefine} uses iterative
+    self-feedback to improve outputs. CRITIC~\cite{guo2024critic} leverages
+    external tools as critics for self-verification, bridging internalization
+    and externalization. SelfCheck~\cite{valmeekam2023selfcheck} and related
+    methods enable LLMs to detect errors in their own reasoning chains.
+    \item \textit{Chain-of-thought and structured reasoning.}
+    Chain-of-Thought~\cite{wei2022chain} and its variants including
+    Self-Consistency~\cite{wang2023selfconsistency} and
+    Tree-of-Thoughts~\cite{yao2023tree} enhance internal reasoning
+    without external knowledge by decomposing complex reasoning into
+    intermediate steps.
+    \item \textit{Knowledge auditing and calibration.} Methods for
+    confidence estimation~\cite{kadavath2022language} and factuality
+    improvement~\cite{li2022inference,tian2023factcheck} help agents assess
+    their parametric knowledge boundaries. These include logit-based
+    uncertainty quantification, verbalized confidence prompting, and
+    consistency-based calibration across multiple generations.
+\end{itemize}
+
+\textbf{Bridging to Externalization: ReAct as the pivot.}
+The ReAct paradigm~\cite{yao2023react} exemplifies the transition between
+internalization and externalization by interleaving reasoning traces
+(internal) with action steps (external). Rather than treating these as
+discrete levels, ReAct demonstrates that the most effective knowledge
+processing often involves tight integration where internal reasoning
+determines when and what to retrieve externally. This pattern (reasoning
+about knowledge gaps internally, then acting to fill them externally) is
+adopted by subsequent frameworks including Self-RAG~\cite{shao2023selfrag}
+and CRITIC~\cite{guo2024critic}. We therefore treat internalization and
+externalization as complementary capabilities that operate synergistically
+rather than as strict evolutionary predecessors.
+
+\textbf{Applications.} Simple QA with well-known facts, basic knowledge graph
+completion, standard text generation.
+
+\textbf{Strengths and limitations.} Fast inference with low latency; but
+suffers from hallucinations, incomplete knowledge coverage, and inability to
+handle complex tasks requiring specialized or up-to-date knowledge.
+
+\textit{Caveats.} Recent research shows that self-reflection alone often fails
+to substantively correct LLM errors~\cite{huang2023reflection,valmeekam2023selfcheck},
+particularly when the model lacks the underlying knowledge. This limitation
+motivates the transition to externalization but also raises a question:
+if pure internalization has limited corrective power, why frame it
+as a standalone level? Our answer is that internalization serves as an
+essential foundation (the parametric knowledge base and basic reasoning
+capabilities that higher levels build upon) rather than a self-sufficient
+processing mode. Effective systems typically combine internalization with
+externalization rather than relying on internalization alone.
+
+\subsubsection{Level II: Knowledge Externalization}
+
+\textbf{Core objective.} Introducing external knowledge sources to address
+``knowledge gap'' KITs. Mechanisms: acquisition (external)
+$\to$ integration (internal-external fusion) $\to$ reasoning
+$\to$ application. Implements the Externalization operator $\mathcal{E}$.
+
+\textbf{Key mechanisms and representative works.}
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textit{Retrieval-Augmented Generation (RAG).} The foundational
+    paradigm of externalization. Standard RAG~\cite{lewis2020retrieval}
+    retrieves relevant documents from a corpus. Early work on dense retrieval
+    established the architectural basis: DPR~\cite{karpukhin2020dense} for
+    dual-encoder passage retrieval, REALM~\cite{guu2020realm} for
+    end-to-end retrieval-augmented pre-training, and
+    Fusion-in-Decoder~\cite{izacard2022fusion} for multi-document fusion.
+    RETRO~\cite{borgeaud2022retro} demonstrated retrieval augmentation at
+    scale with a frozen retriever, while Atlas~\cite{izacard2023atlas}
+    introduced joint retriever-LM training. ColBERT~\cite{khattab2020colbert}
+    and Contriever~\cite{izacard2021contriever} advanced efficient and
+    unsupervised dense retrieval respectively. Building on these foundations,
+    Self-RAG~\cite{shao2023selfrag} introduces self-reflection on retrieval
+    necessity, and REPLUG~\cite{shi2023replug} iteratively improves retrieval
+    based on LM feedback.
+    \item \textit{ReAct and interleaved reasoning-action.}
+    ReAct~\cite{yao2023react} formalizes the pattern of interleaving
+    reasoning traces with external actions, serving as a bridge between
+    internalization and externalization. This paradigm has been extended in
+    frameworks like Self-RAG (self-judging retrieval necessity) and CRITIC
+    (tool-based self-verification), demonstrating that the boundary between
+    internal and external knowledge processing is fluid rather than discrete.
+    \item \textit{Multi-hop and multi-source retrieval.} Methods for
+    retrieving across multiple sources: IRCoT~\cite{trivedi2023interleaving}
+    interleaves retrieval with chain-of-thought reasoning.
+    DSPy~\cite{khattab2023demonstrate} provides a programming framework for
+    retrieval pipelines. FLARE~\cite{jiang2023flare} actively decides when to
+    retrieve.
+    \item \textit{Tool-augmented reasoning.} Toolformer~\cite{schick2023toolformer}
+    teaches LLMs to use APIs. Gorilla~\cite{patil2023gorilla} focuses on API
+    call generation. ToolBench~\cite{qin2023toolbench} provides a large-scale
+    benchmark. Chameleon~\cite{lu2023chameleon} dynamically composes tools.
+    \item \textit{Knowledge fusion and integration.} StructGPT~\cite{feng2023structgpt}
+    unifies structured knowledge access. KnowledGPT~\cite{wang2024knowledgpt}
+    integrates multiple knowledge bases. SKR~\cite{cheng2024skr} calibrates
+    retrieval confidence.
+\end{itemize}
+
+\textbf{Applications.} Complex open-domain QA, domain-specific knowledge
+retrieval, tool-mediated tasks, factual grounding.
+
+\textbf{Strengths and limitations.} Reduces hallucinations relative to
+internalization alone; but faces retrieval noise (``garbage in, garbage out''),
+error propagation in tool call chains, and static collaboration patterns that
+limit adaptability.
+
+\subsubsection{Level III: Knowledge Socialization}
+
+\textbf{Core objective.} Enabling proactive multi-agent collaboration and
+knowledge sharing to achieve collective knowledge beyond individual
+capabilities. Mechanisms: new knowledge sharing (distributed memory),
+knowledge abstraction (cross-agent distillation), collaborative negotiation
+(conflict resolution), and feedback iteration (collective optimization).
+
+\textbf{Historical context in distributed AI.} Multi-agent coordination
+predates LLMs by decades. Foundational DAI (Distributed Artificial
+Intelligence) work established concepts of task decomposition through the
+Contract Net Protocol~\cite{davis1983contract}, distributed situation
+assessment~\cite{lesser1988distributed}, and shared ontology-based
+communication~\cite{gruber1993ontology}. These systems addressed challenges
+that remain relevant: how to divide tasks among agents, resolve conflicting
+information, and maintain coherent shared state. While LLM-based agents
+differ fundamentally in their reasoning substrate (neural language models
+vs. symbolic planners), many coordination problems (communication
+overhead, knowledge conflict resolution, role assignment) recur in both
+paradigms. We draw on this literature where relevant while focusing our
+analysis on the distinctive challenges and opportunities that arise from
+LLM-based agents' natural language interaction capabilities.
+
+\textbf{Key mechanisms and representative works.}
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textit{Multi-agent collaboration frameworks.} ChatDev~\cite{qian2023chatdev}
+    simulates a software company with role-based agents. MetaGPT~\cite{hong2023metagpt}
+    assigns specialized roles with structured outputs. AutoGen~\cite{wu2023autogen}
+    provides a multi-agent conversation framework. AgentVerse~\cite{chen2023agentverse}
+    supports dynamic agent teams.
+    \item \textit{Debate and voting mechanisms.} Du et al.~\shortcite{du2023improving}
+    demonstrate that multi-agent debate improves factual accuracy. Liang et
+    al.~\shortcite{liang2023debate} study debate dynamics. Mixture-of-Agents~\cite{wang2024moa}
+    proposes layered agent collaboration.
+    \item \textit{Dynamic collaboration topologies.} DyLAN~\cite{liu2023dylan}
+    optimizes agent team composition dynamically. GPTSwarm~\cite{zhai2023gptswarm}
+    enables graph-based agent workflow optimization.
+    \item \textit{Distributed shared memory.} Methods for maintaining shared
+    knowledge pools across agents~\cite{zhang2024memory,modarressi2024collaborative},
+    enabling real-time knowledge synchronization.
+    \item \textit{Self-evolving agent systems.} EvoAgent~\cite{wen2025evoagent}
+    automatically generates specialized agents. S3~\cite{zhang2024s3} enables
+    self-evolution through social interaction.
+\end{itemize}
+
+\textbf{Applications.} Cross-domain KG fusion, real-time dynamic QA, scientific
+discovery, complex software development.
+
+\textbf{Strengths and limitations.} Superior performance on complex tasks
+requiring diverse expertise; but incurs significant communication overhead,
+knowledge conflict resolution costs, accountability challenges, and risks of
+groupthink and collective hallucination~\cite{weston2024groupthink}.
+
+\paragraph{The costs and failure modes of socialization.}
+While multi-agent knowledge processing offers theoretical advantages,
+practitioners must weigh these against the overhead of deploying
+higher-level architectures, including increased API costs, latency, and
+system complexity. For many tasks, the marginal benefit of moving from
+externalization to socialization may not justify the cost (a rational design
+choice that our hierarchy should accommodate rather than implicitly
+discourage).
+We identify three failure modes that distinguish successful
+socialization from naive multi-agent collaboration:
+\begin{itemize}[leftmargin=*,nosep]
+    \item \textit{Knowledge conflict.} When agents hold contradictory
+    knowledge, simple majority voting may suppress correct minority
+    perspectives. Mechanisms for principled conflict resolution are needed.
+    \item \textit{Communication overhead.} Inter-agent communication can grow
+    quadratically with agent count, and the marginal benefit of additional
+    agents follows diminishing returns.
+    \item \textit{Collective hallucination.} Multiple agents can reinforce each
+    other's errors, leading to confidently incorrect consensus --- a phenomenon
+    poorly studied in current literature.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\columnwidth}{p{1.5cm}X>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{Dimension} & \textbf{Internalization} & \textbf{Externalization} & \textbf{Socialization} \\
+\midrule
+Knowledge scope & Parametric only & Parametric + external & Parametric + external + collective \\
+Retrieval mode & None (parametric) & Passive (on-demand) & Active (proactive) \\
+Collaboration & None & Static pipeline & Dynamic topology \\
+Memory type & Episodic (individual) & External DB & Distributed shared \\
+Error pattern & Hallucination & Retrieval noise & Groupthink \\
+Cost profile & Low (single call) & Medium (retrieval + generation) & High (multi-agent API calls) \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of the three knowledge processing levels across key
+dimensions, including cost considerations.}
+\label{tab:stage_comparison}
+\end{table}
+
+\subsection{What Distinctive Capabilities Does Socialization Enable? --- Hallmark Capabilities of Knowledge Socialization}
+\label{sec:new_qualities}
+
+The transition to knowledge socialization enables qualitatively new forms of
+knowledge processing, not merely a quantitative
+extension of existing capabilities. Three hallmark capabilities
+characterize effective socialized knowledge processing. We use the term
+``hallmark capabilities'' rather than ``emergent properties'' because these
+capabilities are deliberately designed into multi-agent architectures rather
+than arising spontaneously from unconstrained interaction. Each represents a
+designed feature that, when implemented effectively, enables forms of knowledge
+processing unavailable to individual agents.
+
+\subsubsection{Hallmark Capability 1: Proactive Collaborative Exploration}
+
+In knowledge socialization, agents move beyond reactive information retrieval
+to proactive exploration. Individual agents decompose
+complex problems, assign exploration roles based on expertise, and negotiate
+findings through structured discussion.
+
+\textbf{Mechanisms.} Task decomposition, role assignment, structured
+negotiation, and consensus-building protocols. These are explicitly
+hard-coded in current architectures (e.g., ChatDev's role-based software
+engineering pipeline, MetaGPT's structured output roles) rather than emerging
+from unguided interaction.
+
+\textbf{Empirical evidence.} Cross-domain QA accuracy improves by 15--25\%
+over single-agent baselines~\cite{zhang2024multi}; scientific discovery
+efficiency increases by 30\% in collaborative settings~\cite{gottweis2024scientist}.
+These figures are reported from individual papers and are not yet
+supported by systematic meta-analysis; they should be interpreted as
+preliminary evidence.
+
+\subsubsection{Hallmark Capability 2: Cross-Agent Knowledge Abstraction}
+
+Agents develop the ability to distill specific experiences into generalizable
+representations (knowledge graph nodes, inference rules, abstracted heuristics)
+that can be transferred across agents. This is a form of collective
+metacognition, analogous to but distinct in mechanism from distributed
+knowledge representation in classical multi-agent systems.
+
+\textbf{Mechanisms.} Knowledge distillation across agents, shared
+representation learning, and experience compression.
+
+\textbf{Empirical evidence.} RAG generalization improves by 20\% with
+cross-agent abstraction; KG completion achieves better performance on sparse
+domains through shared representations~\cite{pan2022knowledge}. These findings
+are preliminary and based on limited experimental comparisons.
+
+\subsubsection{Hallmark Capability 3: Distributed Shared Memory}
+
+Rather than each agent maintaining isolated memory, socialization enables a
+collective memory pool that evolves with the system's accumulated experience.
+This addresses the fundamental limitation of individual memory capacity and
+update latency.
+
+\textbf{Mechanisms.} Shared memory pools with synchronization protocols,
+memory compression and indexing, access control, and conflict resolution.
+
+\textbf{Empirical evidence.} Real-time QA timeliness improves by 40\%;
+multi-step reasoning efficiency increases by 35\% with shared
+memory~\cite{zhang2024memory}. As with the other hallmark capabilities, these
+results require broader validation across diverse settings.
+
+\paragraph{Synthesis.}
+The essence of knowledge socialization is the transformation of individual
+knowledge into collective knowledge (a qualitative change in capability
+rather than a quantitative accumulation). This transformation requires
+deliberate design of collaboration protocols, abstraction mechanisms, and
+memory architectures that currently remain active research frontiers. Unlike
+natural emergence, these capabilities must be intentionally engineered; our
+hierarchy serves as a design guide for practitioners deciding which
+capabilities to invest in, rather than a claim that they will appear
+spontaneously as agent systems ``evolve.''
+\endinput

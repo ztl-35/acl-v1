@@ -1,0 +1,58 @@
+% !TEX root = ../main.tex
+\section{Conclusion}
+\label{sec:conclusion}
+
+This survey presented a knowledge-centric perspective on LLM agents for
+knowledge-intensive tasks. We organized the field around a three-level knowledge
+processing hierarchy --- Internalization $\to$ Externalization $\to$
+Socialization --- driven by three intrinsic knowledge bottlenecks: opacity,
+fragmentation, and inertia. Our contributions include an original framework
+with formal operator definitions, a systematic synthesis of over 80 works
+spanning single-agent and multi-agent systems, practical design guidance
+through cross-domain adaptation analysis and a task-level decision framework,
+and a diagnostic evaluation protocol aligned with the three processing levels.
+
+Rather than viewing these levels as an inevitable evolutionary trajectory, we
+emphasize they represent a logical dependency hierarchy: each level
+builds on lower-level capabilities, and effective systems often combine
+multiple levels in parallel. The progression is a design choice, not a
+historical necessity. This reframing clarifies both the framework's
+explanatory value and its practical limitations.
+
+\paragraph{Future research agenda.}
+Four concrete research directions follow from our analysis:
+
+\textbf{1. Adaptive level selection.} Current systems require manual
+architecture decisions about which processing level to employ. An open
+problem is developing methods that automatically determine the appropriate
+level (or combination of levels) given a task specification, budget
+constraints, and accuracy requirements. This could build on the diagnostic
+protocol proposed in Section~\ref{sec:evaluation} but requires solving the
+bootstrapping challenge of automatically assessing parametric knowledge
+coverage.
+
+\textbf{2. The economics of knowledge processing.} The cost implications of
+different processing levels remain poorly understood. Systematic
+characterizations of the accuracy-cost-latency trade-off space would help
+practitioners make informed architecture decisions. We particularly encourage
+studies that identify the marginal benefit of adding socialization-level
+mechanisms to systems already operating at the externalization level.
+
+\textbf{3. Human-agent collaborative knowledge ecosystems.} Our hierarchy
+treats agents as the sole knowledge processors, but real-world KITs involve
+human stakeholders at multiple points. Designing protocols for mixed
+human-agent knowledge processing---where humans validate, correct, and extend
+agent knowledge---is a largely open research area at the intersection of NLP
+and HCI.
+
+\textbf{4. Cross-system knowledge transfer.} The absence of standardized
+knowledge representations limits knowledge sharing across heterogeneous agent
+systems. Developing universal knowledge interchange formats, potentially
+building on knowledge graph frameworks while embracing the flexibility of
+natural language, would accelerate progress toward effective knowledge
+socialization across independently developed systems.
+
+Knowledge-centric design --- where the primary question is
+``how does knowledge flow, transform, and accumulate within the system?'' ---
+offers a productive lens for the next generation of LLM agent research.
+\endinput

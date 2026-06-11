@@ -1,0 +1,174 @@
+% !TEX root = ../main.tex
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Background and Problem}
+\label{sec:background}
+
+Large language models (LLMs) demonstrate strong capabilities in
+understanding, reasoning, and generating human language, establishing
+themselves as the backbone of modern AI systems
+\cite{brown2020language,chowdhery2023palm,openai2023gpt4,llama3}. Building upon
+these foundation models, LLM-based agents (autonomous systems that leverage
+LLMs as core reasoning engines to perceive, plan, and act within environments)
+have emerged as a dominant paradigm for solving complex tasks
+\cite{xi2023rise,wang2024survey,sumers2024survey}. Among these,
+\textit{knowledge-intensive tasks} (KITs), defined as tasks that require substantial
+domain knowledge, multi-source information integration, and complex reasoning,
+represent one of the most challenging application domains.
+
+KITs span a broad spectrum, including open-domain question answering
+\cite{kwiatkowski2019natural,joshi2017triviaqa}, knowledge graph completion
+\cite{lin2023graphqa,pan2022knowledge}, retrieval-augmented generation (RAG)
+\cite{lewis2020retrieval,shao2023selfrag}, and domain-specific applications in
+healthcare \cite{li2024medagent,wu2024clinical}, law
+\cite{guha2024legalbench,huang2023legal}, scientific discovery
+\cite{boiko2023autonomous,gottweis2024scientist}, and code generation
+\cite{li2023starcoder,roziere2023code}. The common thread across these tasks is
+the dynamic flow of knowledge: from acquisition (parametric or retrieval),
+through integration (denoising and fusion), reasoning (logical and causal), to
+application (output and iteration). Each stage presents distinct challenges:
+knowledge uncertainty leading to hallucinations
+\cite{ji2023survey,xiao2024survey}, temporal staleness requiring dynamic updates
+\cite{vu2024fresh,lazaridou2022internet}, and cross-domain complexity demanding
+compositional generalization \cite{khot2023compositional,press2023measuring}.
+
+Despite progress, existing LLM agent systems exhibit a fundamental
+mismatch between their knowledge processing capabilities and the demands of
+complex KITs. Recent work has explored dynamic collaboration topologies
+\cite{liu2023dylan}, adaptive workflows \cite{zhai2023gptswarm}, and agent
+self-evolution \cite{wen2025evoagent}, but these approaches remain largely
+reactive, adjusting parameters or topologies within predefined search spaces
+rather than autonomously restructuring knowledge processing mechanisms based on
+task-specific knowledge characteristics. This observation motivates the central
+question of our survey: \textit{Why and how must LLM agents organize knowledge
+processing capabilities of increasing sophistication?}
+
+\subsection{Gaps in Existing Surveys}
+\label{sec:gaps}
+
+Survey literature has examined LLM agents from various
+perspectives. Table~\ref{tab:survey_comparison} evaluates
+representative surveys across seven dimensions, covering both the
+dimensions we argue are essential for a knowledge-centric understanding and
+broader comparative axes for balanced assessment.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\columnwidth}{lccccccc}
+\toprule
+\textbf{Survey} & \textbf{\shortstack{①Knowledge\\Oriented}} &
+\textbf{\shortstack{②Bottleneck\\Driven}} &
+\textbf{\shortstack{③Causal\\Progression}} &
+\textbf{\shortstack{④Task\\Coverage}} &
+\textbf{\shortstack{⑤Stage\\Division}} &
+\textbf{\shortstack{⑥Design\\Principles}} &
+\textbf{\shortstack{⑦Agent\\Arch.\\Depth}} \\
+\midrule
+Xi et al. (2023) & $\times$ & $\times$ & $\times$ & $\triangle$ & $\times$ & $\times$ & $\checkmark$ \\
+Wang et al. (2024) & $\times$ & $\times$ & $\times$ & $\triangle$ & $\triangle$ & $\checkmark$ & $\checkmark$ \\
+Luo et al. (ACL'24) & $\times$ & $\times$ & $\triangle$ & $\times$ & $\triangle$ & $\times$ & $\checkmark$ \\
+Tran et al. (2023) & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\checkmark$ \\
+Fang et al. (EMNLP'25) & $\triangle$ & $\triangle$ & $\triangle$ & $\times$ & $\checkmark$ & $\times$ & $\checkmark$ \\
+Park et al. (2023) & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\checkmark$ \\
+\hline
+\textbf{This Survey} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\triangle$ \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of representative surveys across seven key dimensions.
+\textbf{① Knowledge-Oriented}: whether organized around knowledge processing
+lifecycle; \textbf{② Bottleneck-Driven}: whether driven by fundamental knowledge
+bottlenecks; \textbf{③ Causal Progression}: whether provides causal chains from
+bottlenecks to mechanisms; \textbf{④ Task Coverage}: whether covers both general
+and domain-specific KITs; \textbf{⑤ Stage Division}: whether defines clear
+organizational stages; \textbf{⑥ Design Principles}: whether provides actionable
+design guidance; \textbf{⑦ Agent Architecture Depth}: whether provides detailed
+coverage of agent components (memory, tools, planning). $\checkmark$ =
+comprehensive; $\triangle$ = partial; $\times$ = not covered.}
+\label{tab:survey_comparison}
+\end{table}
+
+The evaluation reveals a gap: while existing surveys provide strong coverage
+of agent architectures and components, none systematically address the
+knowledge-centric causal chain from \textit{knowledge bottlenecks} to
+\textit{processing levels} to \textit{design principles}. Prior surveys organize
+around agent components (memory, tools, collaboration) or capabilities
+(planning, reasoning) rather than treating knowledge as a first-class object
+of study. This agent-centric perspective obscures the fundamental question of
+\textit{why} agents need particular mechanisms: agents
+need memory to overcome knowledge opacity, collaboration to overcome knowledge
+inertia, and external tools to overcome knowledge fragmentation. These causal
+connections remain fragmented across disconnected survey narratives. Our
+framework's strength in knowledge-centric dimensions
+comes with a complementary limitation: reduced depth in agent architecture
+coverage compared to dedicated architecture surveys.
+
+\subsection{Research Questions and Contributions}
+\label{sec:contributions}
+
+We formulate three research
+questions to address this gap:
+
+\begin{itemize}[leftmargin=*,nosep]
+    \item[\textbf{RQ1}] \textit{What fundamental knowledge bottlenecks force LLM
+    agents to require increasingly sophisticated processing?} We identify three
+    bottlenecks rooted in the intrinsic properties of knowledge itself: opacity,
+    fragmentation, and inertia.
+
+    \item[\textbf{RQ2}] \textit{What levels of knowledge processing do LLM agents
+    exhibit, and what drives the progression between them?} We propose a three-level
+    hierarchy --- Internalization $\rightarrow$ Externalization $\rightarrow$
+    Socialization --- defined by scope (individual $\to$ external $\to$
+    collective), capability (passive extraction $\to$ active retrieval $\to$
+    proactive collaboration), and objective (single gap $\to$ complex demand
+    $\to$ value maximization).
+
+    \item[\textbf{RQ3}] \textit{What distinctive capabilities does knowledge
+    socialization enable?} We identify three hallmark capabilities: proactive
+    collaborative exploration, cross-agent knowledge abstraction, and
+    distributed shared memory, supported by evidence from representative systems.
+\end{itemize}
+
+Our contributions are fourfold:
+
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Original Framework}: A three-level knowledge processing
+    hierarchy connected by a causal chain from knowledge bottlenecks to
+    distinctive capabilities, providing a unified lens for understanding LLM
+    agent knowledge processing.
+
+    \item \textbf{Systematic Synthesis}: A comprehensive taxonomy of over 80
+    works spanning single-agent and multi-agent systems across diverse KITs,
+    organized by knowledge processing mechanisms rather than agent
+    architectures.
+
+    \item \textbf{Practical Design Guidance}: Cross-domain adaptation analysis
+    covering eight domains with specific design recommendations and a
+    task-capability decision framework.
+
+    \item \textbf{Evaluation Roadmap}: A diagnostic evaluation protocol
+    aligned with the three knowledge processing levels, enabling targeted
+    assessment of knowledge processing capabilities.
+\end{enumerate}
+
+\paragraph{Scope and Methodology.}
+This survey covers peer-reviewed publications and prominent preprints from 2020
+to 2026, sourced from ACL Anthology, arXiv, and major NLP/AI conferences. We
+prioritize works that explicitly address knowledge processing mechanisms in
+LLM-based agents. A complete list of surveyed works and comparison
+tables are provided in the appendix. Our citation count (~80
+unique works) reflects focused coverage of the most representative approaches
+rather than exhaustive enumeration; a broader systematic review remains future
+work.
+
+\paragraph{Outline.}
+Section~\ref{sec:preliminaries} formalizes LLM agents and knowledge-intensive
+tasks. Our three-level knowledge processing
+hierarchy with analysis of each level appears in
+Section~\ref{sec:evolution}. Section~\ref{sec:domain} provides
+domain-specific adaptation strategies and design principles.
+Existing benchmarks and a diagnostic evaluation protocol are presented in
+Section~\ref{sec:evaluation}. Section~\ref{sec:challenges} outlines open
+challenges, and Section~\ref{sec:conclusion} concludes the survey.
+\endinput

@@ -1,0 +1,135 @@
+% !TEX root = ../main.tex
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+\subsection{LLM Agent Formalization}
+\label{sec:agent_formal}
+
+We define an LLM-based agent as a 6-tuple:
+$\mathcal{A} = \langle M, K, \pi, T, R, H \rangle$, where:
+
+\begin{itemize}[leftmargin=*,nosep]
+    \item $M$: the base LLM parameterized by $\theta$, containing static
+    parametric knowledge from pre-training.
+    \item $K$: the memory/knowledge store, which maintains historical
+    trajectories, abstracted experiences, and retrieved external knowledge.
+    \item $\pi$: the policy function mapping current state to action.
+    \item $T$: a set of external tools (APIs, retrievers, code interpreters,
+    etc.).
+    \item $R$: the knowledge retrieval function:
+    $\mathcal{R}(q, K; \phi) \rightarrow k \subseteq K$, where $\phi$ denotes
+    the retrieval strategy (e.g., semantic similarity, temporal decay).
+    \item $H$: the knowledge update function:
+    $\mathcal{H}(K, \tau) \rightarrow K'$, which updates the knowledge store
+    based on interaction trajectory $\tau$.
+\end{itemize}
+
+The agent's working cycle at time step $t$ follows:
+\begin{equation}
+\label{eq:agent_cycle}
+o_t, s_t \xrightarrow{\pi} a_t \xrightarrow{\text{execute}} \tau_t
+\xrightarrow{\mathcal{H}} K_{t+1}
+\end{equation}
+where the agent observes $o_t$ in state $s_t$, selects action $a_t$ via
+policy $\pi$, executes to obtain trajectory segment $\tau_t$, and updates its
+knowledge store accordingly.
+
+\subsection{Knowledge-Intensive Tasks}
+\label{sec:kit_formal}
+
+A knowledge-intensive task (KIT) is defined as a 5-tuple:
+$\mathcal{Q} = \langle Q, \mathcal{S}, G, C, E \rangle$, where:
+
+\begin{itemize}[leftmargin=*,nosep]
+    \item $Q$: the task query or objective (natural language or logical form).
+    \item $\mathcal{S}$: the set of knowledge sources, comprising:
+    \begin{itemize}[nosep]
+        \item $\mathcal{S}_{\text{param}}$: knowledge internalized in $M$'s
+        parameters,
+        \item $\mathcal{S}_{\text{mem}}$: experiential knowledge stored in $K$,
+        \item $\mathcal{S}_{\text{ext}}$: external structured/unstructured
+        knowledge bases,
+        \item $\mathcal{S}_{\text{env}}$: real-time environmental feedback.
+    \end{itemize}
+    \item $G$: the knowledge goal (e.g., factual accuracy, logical consistency,
+    traceable reasoning).
+    \item $C$: constraints (time budget, resource limits, safety requirements).
+    \item $E$: evaluation metric $E(Y) \in [0, 1]$ measuring output quality.
+\end{itemize}
+
+A task is considered solved when the agent produces output $Y$ satisfying:
+\begin{equation}
+\label{eq:kit_solved}
+E(Y) \geq \gamma \quad \text{and} \quad \textsc{Verify}(Y, G) = \text{True}
+\end{equation}
+where $\gamma$ is a threshold and $\textsc{Verify}$ checks goal satisfaction.
+
+\subsection{Three Basic Knowledge Processing Operators}
+\label{sec:operators}
+
+Three atomic operators form the foundation of the knowledge
+processing hierarchy. These operators are not mutually exclusive; higher levels
+subsume and generalize lower ones.
+
+\paragraph{Operator 1: Internalization ($\mathcal{I}$).}
+Given a trajectory $\tau = \langle (o_1, a_1), (o_2, a_2), \dots, (o_T, a_T)
+\rangle$, the internalization operator compresses $\tau$ into an experiential
+unit $K_{\text{exp}}$ (e.g., a rule, skill, or insight):
+\begin{equation}
+\label{eq:internalization}
+\mathcal{I}(\tau; \theta) \rightarrow K_{\text{exp}} = \arg\min_{k}
+\big[ \text{Loss}(k, \tau) + \lambda \cdot \text{Complexity}(k) \big]
+\end{equation}
+where $\text{Loss}$ measures fidelity and $\text{Complexity}$ encourages
+abstraction.
+
+\paragraph{Operator 2: Externalization ($\mathcal{E}$).}
+Given query $Q$ and current memory $K_{\text{cur}}$, the agent selects an
+external source subset $\mathcal{S}^*_{\text{ext}} \subseteq
+\mathcal{S}_{\text{ext}}$ and invokes tools to retrieve external knowledge:
+\begin{equation}
+\label{eq:externalization}
+\mathcal{E}(Q, K_{\text{cur}}; \phi) \rightarrow \tau_{\text{ext}} =
+\bigcup_{s \in \mathcal{S}^*_{\text{ext}}} \mathcal{R}(Q, s; \phi)
+\end{equation}
+The operator succeeds when $\tau_{\text{ext}}$ reduces uncertainty: $H(Q
+\mid \tau_{\text{ext}}) < H(Q \mid K_{\text{cur}})$.
+
+\paragraph{Operator 3: Socialization ($\mathcal{S}$).}
+Given $n$ agents $\{\mathcal{A}_1, \dots, \mathcal{A}_n\}$ with a
+collaboration protocol $\Psi$ (e.g., debate, voting, hierarchical
+coordination), the socialization operator produces collective knowledge:
+\begin{equation}
+\label{eq:socialization}
+\mathcal{S}(\{\mathcal{A}_i\}, Q; \Psi) \rightarrow K_{\text{coll}}
+\end{equation}
+where the collective value typically satisfies:
+\begin{equation}
+\label{eq:collective_value}
+\text{Value}(K_{\text{coll}}) \geq \max\big(
+\overline{\text{Value}(K_i)}, \; \max_i \text{Value}(K_i) \big)
+\end{equation}
+where $\overline{\text{Value}(K_i)}$ denotes the average individual
+performance.
+
+\paragraph{Hierarchy as Operator Composition.}
+The progressive organization of LLM agents' knowledge processing capabilities
+can be characterized by the dominant operator at each level:
+
+\begin{align}
+\text{Level I (Internalization-dominant)}: &\quad \mathcal{A} \approx
+\langle M, K, \pi, \emptyset, \emptyset, \mathcal{I} \rangle \\
+\text{Level II (Externalization-dominant)}: &\quad \mathcal{A} \approx
+\langle M, K, \pi, T, \mathcal{R}, \mathcal{I} \circ \mathcal{E} \rangle \\
+\text{Level III (Socialization-dominant)}: &\quad \{\mathcal{A}_i\} \approx
+\langle M_i, K_i, \pi_i, T_i, \mathcal{R}_i, \mathcal{I} \circ \mathcal{E}
+\circ \mathcal{S} \rangle
+\end{align}
+
+This compositional view formalizes the intuition that each level
+extends the capabilities of previous levels, with higher levels
+subsuming but not replacing lower-level operators. This
+hierarchy reflects logical dependency rather than temporal progression: in
+practice, a system may be designed at Level III from its inception without
+ever having operated at Level I alone.
+\endinput
